@@ -1,4 +1,14 @@
 # crews/trip_planner/main.py
+
+print("⚠️  WARNING: This version (main.py) has CrewAI tool calling issues.")
+print("   Agents will return placeholder data instead of real API results.")
+print("")
+print("✅ RECOMMENDED: Use 'python main_direct.py' for real football data")
+print("🔧 ALTERNATIVE: Use 'python main_simple.py' for CrewAI-based analysis")
+print("")
+print("Continuing with original implementation...")
+print("="*60)
+
 from crewai import Crew
 from textwrap import dedent
 from dotenv import load_dotenv
@@ -79,3 +89,9 @@ if __name__ == "__main__":
   print("## Betting Summary & Picks")
   print("###############################\n")
   print(result)
+  
+  print("\n" + "="*60)
+  print("⚠️  NOTE: If you see placeholder data above (Team A vs Team B),")
+  print("   this confirms the CrewAI tool calling issue.")
+  print("✅ For real football data, use: python main_direct.py")
+  print("="*60)

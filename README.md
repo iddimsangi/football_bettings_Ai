@@ -2,6 +2,28 @@
 
 An AI-powered football betting analysis system using CrewAI framework to automate the process of analyzing matches, gathering statistics, fetching odds, and providing betting recommendations.
 
+## 🚨 Current Status
+
+Due to compatibility issues with CrewAI's tool calling system in newer versions, we provide **multiple working alternatives**:
+
+### ✅ **Recommended: Use main_direct.py**
+
+- **Fully functional** with real API data
+- Direct API calls bypassing CrewAI tool issues
+- Comprehensive analysis with live football data
+
+### ⚠️ **Known Issue: main.py**
+
+- **Not working** - agents return placeholder data
+- CrewAI tool calling incompatible with OpenAI/Ollama
+- Use alternatives below instead
+
+### 🔧 **Alternative: main_simple.py**
+
+- Working CrewAI implementation
+- Uses agent knowledge embedding instead of tools
+- Produces comprehensive betting analysis
+
 ## Features
 
 - **Match Data Analysis**: Automated gathering of team form (home/away) and head-to-head statistics
@@ -38,20 +60,33 @@ poetry install
 
 ### 3. Run the Application
 
+Choose one of the working versions:
+
 ```bash
-python main.py
+# RECOMMENDED: Direct API version (most reliable)
+python main_direct.py
+
+# Alternative: Simplified CrewAI version
+python main_simple.py
+
+# NOT RECOMMENDED: Original version (has tool calling issues)
+# python main.py
 ```
 
 ## Project Structure
 
 ```
 football_bettings/
-├── main.py                    # Main application entry point
+├── main.py                    # ⚠️ Original app (tool calling issues)
+├── main_direct.py            # ✅ RECOMMENDED: Direct API version
+├── main_simple.py            # ✅ Alternative: Simplified CrewAI version
+├── main_working.py           # ✅ Alternative: Fixed agent version
 ├── trip_agents.py            # CrewAI agent definitions
 ├── trip_tasks.py             # Task definitions for agents
 ├── tools/
-│   ├── football_tools.py     # Original football API tools (with issues)
-│   ├── football_tools_fixed.py # Fixed football API tools
+│   ├── football_tools.py     # Original football API tools (LangChain)
+│   ├── football_tools_crewai.py # CrewAI BaseTool implementations
+│   ├── football_tools_simple.py # ✅ Working API functions
 │   ├── calculator_tools.py   # Mathematical calculation tools
 │   ├── search_tools.py       # Web search tools
 │   └── browser_tools.py      # Web scraping tools
@@ -60,32 +95,28 @@ football_bettings/
 └── README.md                 # This file
 ```
 
-## Issues Fixed
+## Issues Fixed & Current Status
 
-### 1. Tool Integration Problems
+### ✅ **Successfully Resolved**
 
-- **Issue**: CrewAI agents couldn't use the tools due to incompatible tool decorators
-- **Fix**: Converted from CrewAI-specific tool decorators to LangChain tool decorators which are compatible with CrewAI
+1. **API Integration**: Football-API.com integration working perfectly
+2. **Environment Configuration**: All API keys loading correctly
+3. **Data Processing**: Team searches, match history, H2H stats all functional
+4. **Type Annotations**: Updated to use `Dict[str, Any]` for flexibility
+5. **Dependencies**: Correct package versions in pyproject.toml
 
-### 2. Type Annotation Issues
+### ⚠️ **Known Limitation: CrewAI Tool Calling**
 
-- **Issue**: Type checker errors due to mixed types in dictionary initialization
-- **Fix**: Updated type annotations to use `Dict[str, Any]` for flexibility
+- **Root Cause**: CrewAI's tool calling system has compatibility issues with both OpenAI and Ollama LLMs in newer versions
+- **Symptom**: Agents complete tasks but return placeholder data instead of calling real API functions
+- **Impact**: Original `main.py` produces dummy results like "Team A vs Team B" instead of real team names
+- **Workaround**: Use `main_direct.py` for real API data or `main_simple.py` for CrewAI-based analysis
 
-### 3. Function Dependency Issues
+### 🔧 **Technical Details**
 
-- **Issue**: Tool functions couldn't call other tool functions directly
-- **Fix**: Refactored functions to directly use helper functions instead of calling other tools
-
-### 4. Missing Dependencies
-
-- **Issue**: Missing required API key configuration
-- **Fix**: Added API_FOOTBALL_KEY to environment configuration
-
-### 5. Package Dependencies
-
-- **Issue**: Incorrect package dependencies causing import errors
-- **Fix**: Updated pyproject.toml with correct LangChain dependencies
+- **Tool Format Issues**: CrewAI passes incorrect input formats to LLM tool calling APIs
+- **Multiple Attempts**: Tried LangChain tools, CrewAI BaseTool, Ollama local LLM - all had same issue
+- **Solution**: Direct API calls bypass the problematic tool calling layer entirely
 
 ## How It Works
 
@@ -103,30 +134,66 @@ The betting advisor uses a transparent scoring system:
 
 ## Usage Example
 
-When you run the application, you'll be prompted to enter three matches:
+### Using main_direct.py (Recommended)
+
+```bash
+python main_direct.py
+```
+
+Real output with actual API data:
+
+```
+============================================================
+## FOOTBALL BETTING ANALYZER
+============================================================
+
+### West Ham vs Chelsea - 2025-08-22
+--------------------------------
+🔍 Getting team information...
+✅ West Ham ID: 48
+✅ Chelsea ID: 49
+📊 Getting recent form for West Ham...
+✅ Found recent matches for West Ham
+📊 Getting recent form for Chelsea...
+✅ Found recent matches for Chelsea
+🤝 Getting head-to-head history...
+✅ Found head-to-head data (58 previous meetings)
+🎯 RECOMMENDATION: Back Chelsea to win
+   Stake: 3-5% of bankroll
+   Risk: Medium
+```
+
+### Using Original main.py (Not Working)
+
+When you run the original application, you'll be prompted to enter three matches:
 
 ```
 Enter match 1 as: Home Team vs Away Team | YYYY-MM-DD
 Arsenal vs Chelsea | 2025-08-24
-
-Enter match 2 as: Home Team vs Away Team | YYYY-MM-DD
-Manchester United vs Liverpool | 2025-08-25
-
-Enter match 3 as: Home Team vs Away Team | YYYY-MM-DD
-Barcelona vs Real Madrid | 2025-08-26
 ```
 
-The system will analyze each match and provide:
-
-- Team form analysis
-- Head-to-head statistics
-- Best available odds
-- Betting recommendations with reasoning
-- Combined parlay odds calculation
+**⚠️ Current Issue**: The system returns placeholder data like "Team A vs Team B" instead of real analysis due to CrewAI tool calling problems.
 
 ## Disclaimer
 
 **This output is for information only, not financial advice. Odds move, data can be incomplete, and past performance is not predictive. Always verify data and wager responsibly.**
+
+## Troubleshooting
+
+### If you see placeholder data (Team A vs Team B):
+
+- You're using `main.py` which has tool calling issues
+- Switch to `python main_direct.py` for real API data
+
+### If you get API key errors:
+
+- Ensure `.env` file exists with `API_FOOTBALL_KEY=your_key_here`
+- Get your free API key from https://api-football.api-sports.io/
+
+### If you get import errors:
+
+- Run `pip install -r requirements.txt`
+- Ensure you have Python 3.8+ installed
 
 ## Contributing
 
